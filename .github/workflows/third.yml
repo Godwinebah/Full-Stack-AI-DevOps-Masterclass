@@ -98,18 +98,4 @@ jobs:
           echo "Docker image pushed successfully."
 
           # ------------------------------------------------
-      # STEP 10 - NOTIFICATION + FAILURE DEMO
-      # ------------------------------------------------
-      - name: Final Status
-        run: echo "CI pipeline finished."
-
-      - name: Intentional Failure (Debug Demo)
-        run: |
-          echo "Simulating a failure for debugging purposes."
-          exit 1
-
-    #   - name: Failure Handler
-    #     if: failure()
-    #     run: |
-    #       echo "CI pipeline failed. Sending notification..."
-    #       echo "Pipeline failed." checking logs for details.
+    
