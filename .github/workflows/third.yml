@@ -108,8 +108,8 @@ jobs:
           echo "Simulating a failure for debugging purposes."
           exit 1
 
-      - name: Failure Handler
-        if: failure()
-        run: |
-          echo "CI pipeline failed. Sending notification..."
-          echo "Pipeline failed." checking logs for details.
+    #   - name: Failure Handler
+    #     if: failure()
+    #     run: |
+    #       echo "CI pipeline failed. Sending notification..."
+    #       echo "Pipeline failed." checking logs for details.
