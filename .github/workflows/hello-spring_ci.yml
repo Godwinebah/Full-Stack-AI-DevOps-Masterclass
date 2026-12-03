@@ -23,7 +23,7 @@ jobs:
         run: mvn -B clean verify
 
       - name: Upload Test results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
             name: Test Results
             path: docker/app1-hello/springboot/hello-spring/target/surefire-reports
