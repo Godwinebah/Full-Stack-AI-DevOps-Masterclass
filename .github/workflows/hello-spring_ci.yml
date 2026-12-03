@@ -1,4 +1,4 @@
-name: Hello Spring Boot App to Docker
+name: Hello Spring CI Docker
 
 on:
   push:
