@@ -6,8 +6,6 @@ on:
       - main             # Only the main branch
     paths:
       - 'docker/app1-hello/node/hello-node/**'
-
-  workflow_dispatch:     # Allow manual execution
    
 jobs:
   build-test:
@@ -54,5 +52,4 @@ jobs:
             ${{ secrets.DOCKER_USERNAME }}/hello-node
             ${{ secrets.DOCKER_USERNAME }}/hello-node:${{github.sha}}
             ${{ secrets.DOCKER_USERNAME }}/hello-node:${{github.ref_name}}
-  test:
-    runs-on: ubuntu-latest
+
