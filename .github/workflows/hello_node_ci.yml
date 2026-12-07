@@ -1,7 +1,13 @@
 name: hello node CI pipeline
 
 on:
-    workflow_dispatch
+  push:                  # Trigger when code is pushed
+    branches:
+      - main             # Only the main branch
+    paths:
+      - 'docker/app1-hello/node/hello-node/**'
+
+  workflow_dispatch:     # Allow manual execution
    
 jobs:
   build-test:
@@ -11,18 +17,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-    steps:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
             node-version: '25'
         
-    steps:
       - name: Install dependencies
         working-directory: docker/app1-hello/node/hello-node
         run: npm ci 
     
-    steps:
       - name: Run tests (if any)
         working-directory: docker/app1-hello/node/hello-node
         run: npm test  --if-present

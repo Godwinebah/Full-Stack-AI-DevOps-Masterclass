@@ -1,4 +1,4 @@
-name: Hello Spring CI Docker
+name: Hello SpringBoot app CI to Docker
 
 on:
   workflow_dispatch:
