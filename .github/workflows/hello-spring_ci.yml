@@ -1,8 +1,10 @@
 name: Hello Spring CI Docker
 
 on:
+  workflow_dispatch:
   push:
-  # workflow_dispatch:
+      paths:
+        - docker/app1-hello/springboot/hello-spring/**
 
 jobs:
   build-test:
