@@ -61,5 +61,5 @@ jobs:
           push: true
           tags: |
             ${{ secrets.DOCKER_USERNAME }}/hello-spring:latest
-            ${{ secrets.DOCKER_USERNAME }}/hello-spring:{{github.sha}}
-            ${{ secrets.DOCKER_USERNAME }}/hello-spring:{{github.ref_namecl}}
+            ${{ secrets.DOCKER_USERNAME }}/hello-spring:${{github.sha}}
+            ${{ secrets.DOCKER_USERNAME }}/hello-spring:${{github.ref_namecl}}
