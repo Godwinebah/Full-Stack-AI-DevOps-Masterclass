@@ -1,12 +1,14 @@
 name: hello node CI pipeline
 
 on:
-  push:                  # Trigger when code is pushed
+  push:
     branches:
-      - main             # Only the main branch
+      - main
     paths:
       - 'docker/app1-hello/node/hello-node/**'
-   
+
+  workflow_dispatch:   # Allow manual execution
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
