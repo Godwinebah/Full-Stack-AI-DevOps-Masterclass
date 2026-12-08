@@ -1,4 +1,4 @@
-name: Hello SpringBoot app CI to Docker
+name: Hello SpringBoot app CI/CD to Docker
 
 on:
   workflow_dispatch:
@@ -72,11 +72,7 @@ jobs:
             ${{ secrets.DOCKER_USERNAME }}/hello-spring:${{github.sha}}
             ${{ secrets.DOCKER_USERNAME }}/hello-spring:${{github.ref_name}}
 
-
-
-
-
-deploy-aws-eks:
+  deploy-aws-eks:
     runs-on: ubuntu-latest
     needs: docker-build-push
 
