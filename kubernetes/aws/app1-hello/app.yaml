@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: app1-hello
-          image: embarkx/tax-service-a:latest
+          image: godwinoko05/tax-service-a:latest
           # env:
           #   - name: ENV_VALUE
           #     value:"hello from app.yaml"
