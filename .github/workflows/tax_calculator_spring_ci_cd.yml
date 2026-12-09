@@ -1,18 +1,17 @@
+
 name: Tax Calculator CI/DC to AWS EKS
 
 on:
-    workflow_dispatch
+  workflow_dispatch:
 
-   # Metric strategies: this allows us to run numbers of jobs multiple times in parallel, with different parameters, there by avoiding repetition. This is useful for testing different configurations or inputs.
-   
- jobs:
+jobs:
   build-test:
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
         service: [service-a, service-b]
- 
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -20,18 +19,18 @@ on:
       - name: Setup JDK
         uses: actions/setup-java@v6
         with:
-            distribution: temurin
-            java-version: '25'
+          distribution: temurin
+          java-version: '25'
 
-      - name: Build and Test (Maven) JDK                                                   
+      - name: Build and Test (Maven) JDK
         working-directory: docker/app2_tax_calculator/spring/${{ matrix.service }}
         run: mvn -B clean verify
 
       - name: Upload Test results
         uses: actions/upload-artifact@v6
         with:
-            name: Test Results
-            path: docker/app2_tax_calculator/spring/${{ matrix.service }}/target/surefire-reports
+          name: Test Results-${{ matrix.service }}
+          path: docker/app2_tax_calculator/spring/${{ matrix.service }}/target/surefire-reports
 
   docker-build-push:
     runs-on: ubuntu-latest
@@ -39,9 +38,9 @@ on:
 
     strategy:
       matrix:
-        service: 
-        - {name: "service-a", docker_name: "tax_service_a", path: "docker/app2_tax_calculator/spring/service-a"}
-        - {name: "service-a", docker_name: "tax_service_b", path: "docker/app2_tax_calculator/spring/service-b"}
+        service:
+          - {name: "service-a", docker_name: "tax_service_a", path: "docker/app2_tax_calculator/spring/service-a"}
+          - {name: "service-b", docker_name: "tax_service_b", path: "docker/app2_tax_calculator/spring/service-b"}
 
     steps:
       - name: Checkout code
@@ -50,10 +49,10 @@ on:
       - name: Setup JDK
         uses: actions/setup-java@v6
         with:
-            distribution: temurin
-            java-version: '25'
+          distribution: temurin
+          java-version: '25'
 
-      - name: Build JAR for Docker                                                  
+      - name: Build JAR for Docker
         working-directory: ${{matrix.service.path}}
         run: mvn -B clean package -DskipTests
 
@@ -77,7 +76,7 @@ on:
           context: ${{matrix.service.path}}
           push: true
           tags: |
-            ${{ secrets.DOCKER_USERNAME }}/${{matrix.service.docker_name}}
+            ${{ secrets.DOCKER_USERNAME }}/${{matrix.service.docker_name}}:latest
 
   deploy-aws-eks:
     runs-on: ubuntu-latest
@@ -90,11 +89,11 @@ on:
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
-            aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-            aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-            aws-region: us-east-2
-            
-      - name: Setup Kubectl 
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+
+      - name: Setup Kubectl
         uses: azure/setup-kubectl@v5
 
       - name: Update kubeconfig for EKS
@@ -106,4 +105,3 @@ on:
 
       - name: Deploy to AWS (kubernetes)
         run: kubectl apply -f kubernetes/aws/app2-tax-calculator
-      
