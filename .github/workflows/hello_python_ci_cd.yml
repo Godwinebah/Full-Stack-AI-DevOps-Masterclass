@@ -1,5 +1,5 @@
 
-name: Hello python APP CI pipeline
+name: Hello python APP CI pipeline FOR EKS
 
 on:
   push:
