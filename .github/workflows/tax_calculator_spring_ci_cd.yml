@@ -5,65 +5,93 @@ on:
   workflow_dispatch:
 
 jobs:
+  # JOB 1: Build and test both Spring Boot microservices independently.
   build-test:
+    # Dynamically displays the service being processed in GitHub Actions.
     name: Build and Test (${{ matrix.service }})
     runs-on: ubuntu-latest
 
     strategy:
+      # Prevent one failed matrix job from cancelling the other.
+      fail-fast: false
+
+      # GitHub creates two separate job executions:
+      # 1. service-a
+      # 2. service-b
       matrix:
         service: [service-a, service-b]
 
     steps:
+      # Download the repository source code.
       - name: Checkout code
         uses: actions/checkout@v5
 
+      # Install Java Development Kit.
       - name: Setup JDK
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
 
+      # Build the selected microservice and run Maven tests.
+      # matrix.service determines which project directory is used.
       - name: Build and Test (Maven) JDK
-        working-directory: docker/app2_tax_calculator/${{ matrix.service }}
+        working-directory: docker/app2_tax_calculator/spring/${{ matrix.service }}
         run: mvn -B clean verify
 
+      # Upload test reports separately for each microservice.
       - name: Upload Test results
         uses: actions/upload-artifact@v6
         with:
           name: Test Results-${{ matrix.service }}
-          path: docker/app2_tax_calculator/${{ matrix.service }}/target/surefire-reports
+          path: docker/app2_tax_calculator/spring/${{ matrix.service }}/target/surefire-reports
 
+  # JOB 2: Build Docker images and push them to Docker Hub.
   docker-build-push:
+    # Displays the microservice name for each matrix execution.
     name: Docker Build and Push (${{ matrix.service.name }})
     runs-on: ubuntu-latest
+
+    # Wait until the build-test job has completed successfully.
     needs: build-test
 
     strategy:
+      # Allow both Docker builds to run even if one fails.
+      fail-fast: false
+
+      # Each object contains the service name, Docker image name,
+      # and the directory containing its Dockerfile.
       matrix:
         service:
           - {name: "service-a", docker_name: "tax_service_a", path: "docker/app2_tax_calculator/spring/service-a"}
           - {name: "service-b", docker_name: "tax_service_b", path: "docker/app2_tax_calculator/spring/service-b"}
 
     steps:
+      # Download the repository source code.
       - name: Checkout code
         uses: actions/checkout@v5
 
+      # Install Java Development Kit.
       - name: Setup JDK
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
 
+      # Package the selected microservice into a JAR file.
+      # Tests are skipped here because they already ran in JOB 1.
       - name: Build JAR for Docker
         working-directory: ${{matrix.service.path}}
         run: mvn -B clean package -DskipTests
 
+      # Authenticate with Docker Hub using GitHub repository secrets.
       - name: Logn to Docker
         uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
+      # Display information useful for debugging image tags.
       - name: Debug Docker Image Tags
         run: |
           echo "Docker Username: ${{ secrets.DOCKER_USERNAME }}"
@@ -72,6 +100,7 @@ jobs:
           echo "Git Ref: ${{ github.ref }}"
           echo "Event: ${{ github.event_name }}"
 
+      # Build the Docker image and push it to Docker Hub.
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v7
         with:
@@ -80,14 +109,19 @@ jobs:
           tags: |
             ${{ secrets.DOCKER_USERNAME }}/${{matrix.service.docker_name}}:latest
 
+  # JOB 3: Deploy the application to AWS EKS.
   deploy-aws-eks:
     runs-on: ubuntu-latest
+
+    # Wait for both Docker matrix executions to succeed.
     needs: docker-build-push
 
     steps:
+      # Download the Kubernetes manifests from the repository.
       - name: Checkout code
         uses: actions/checkout@v5
 
+      # Authenticate GitHub Actions with AWS.
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
@@ -95,15 +129,19 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-2
 
+      # Install kubectl.
       - name: Setup Kubectl
         uses: azure/setup-kubectl@v5
 
+      # Retrieve the EKS cluster connection details and update kubeconfig.
       - name: Update kubeconfig for EKS
         run: |
           aws eks update-kubeconfig --region us-east-2 --name app2-tax-calculator-eks-cluster
 
+      # Confirm that GitHub Actions can communicate with the cluster.
       - name: Verify the connection
         run: kubectl get nodes
 
+      # Apply the Kubernetes manifests.
       - name: Deploy to AWS (kubernetes)
         run: kubectl apply -f kubernetes/aws/app2-tax-calculator
