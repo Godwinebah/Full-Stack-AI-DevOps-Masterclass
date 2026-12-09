@@ -24,14 +24,14 @@ jobs:
           java-version: '25'
 
       - name: Build and Test (Maven) JDK
-        working-directory: docker/app2_tax_calculator/spring/${{ matrix.service }}
+        working-directory: docker/app2_tax_calculator/${{ matrix.service }}
         run: mvn -B clean verify
 
       - name: Upload Test results
         uses: actions/upload-artifact@v6
         with:
           name: Test Results-${{ matrix.service }}
-          path: docker/app2_tax_calculator/spring/${{ matrix.service }}/target/surefire-reports
+          path: docker/app2_tax_calculator/${{ matrix.service }}/target/surefire-reports
 
   docker-build-push:
     name: Docker Build and Push (${{ matrix.service.name }})
