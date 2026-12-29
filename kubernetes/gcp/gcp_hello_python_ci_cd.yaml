@@ -61,9 +61,8 @@ jobs:
     steps:
       - name: Authenticate to Google Cloud
         uses: 'google-github-actions/auth@v3'
-
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-access-key-id: ${{ secrets.GCP_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.GCP_SA_SECRET }}
           aws-region: api-south-1
 

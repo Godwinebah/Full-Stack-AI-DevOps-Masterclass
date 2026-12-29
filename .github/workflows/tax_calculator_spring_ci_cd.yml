@@ -1,5 +1,5 @@
 
-name: Tax Calculator CI/DC to AWS EKS
+name: Tax Calculator spring CI/DC to AWS EKS
 
 on:
   workflow_dispatch:
@@ -13,11 +13,7 @@ jobs:
 
     strategy:
       # Prevent one failed matrix job from cancelling the other.
-      fail-fast: false
-
-      # GitHub creates two separate job executions:
-      # 1. service-a
-      # 2. service-b
+      # fail-fast: false  
       matrix:
         service: [service-a, service-b]
 
@@ -46,7 +42,7 @@ jobs:
           name: Test Results-${{ matrix.service }}
           path: docker/app2_tax_calculator/spring/${{ matrix.service }}/target/surefire-reports
 
-  # JOB 2: Build Docker images and push them to Docker Hub.
+  # JOB 2: Build Docker images and push them to Docker Hub. 
   docker-build-push:
     # Displays the microservice name for each matrix execution.
     name: Docker Build and Push (${{ matrix.service.name }})
@@ -56,9 +52,6 @@ jobs:
     needs: build-test
 
     strategy:
-      # Allow both Docker builds to run even if one fails.
-      fail-fast: false
-
       # Each object contains the service name, Docker image name,
       # and the directory containing its Dockerfile.
       matrix:
@@ -108,6 +101,7 @@ jobs:
           push: true
           tags: |
             ${{ secrets.DOCKER_USERNAME }}/${{matrix.service.docker_name}}:latest
+            
 
   # JOB 3: Deploy the application to AWS EKS.
   deploy-aws-eks:
@@ -121,7 +115,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      # Authenticate GitHub Actions with AWS.
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
@@ -129,7 +122,6 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-2
 
-      # Install kubectl.
       - name: Setup Kubectl
         uses: azure/setup-kubectl@v5
 
@@ -138,10 +130,10 @@ jobs:
         run: |
           aws eks update-kubeconfig --region us-east-2 --name app2-tax-calculator-eks-cluster
 
-      # Confirm that GitHub Actions can communicate with the cluster.
       - name: Verify the connection
         run: kubectl get nodes
 
-      # Apply the Kubernetes manifests.
       - name: Deploy to AWS (kubernetes)
-        run: kubectl apply -f kubernetes/aws/app2-tax-calculator
+        run: |
+         kubectl apply -f kubernetes/aws/app2-tax-calculator/service-a
+         kubectl apply -f kubernetes/aws/app2-tax-calculator/service-b
