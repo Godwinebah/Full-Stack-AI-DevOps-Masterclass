@@ -32,7 +32,7 @@ jobs:
       # Build the selected microservice and run Maven tests.
       # matrix.service determines which project directory is used.
       - name: Build and Test (Maven) JDK
-        working-directory: docker/app2_tax_calculator/spring/${{ matrix.service }}
+        working-directory: docker/app2-gitax-calculator/spring/${{ matrix.service }}
         run: mvn -B clean verify
 
       # Upload test reports separately for each microservice.
@@ -40,7 +40,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: Test Results-${{ matrix.service }}
-          path: docker/app2_tax_calculator/spring/${{ matrix.service }}/target/surefire-reports
+          path: docker/app2-tax-calculator/spring/${{ matrix.service }}/target/surefire-reports
 
   # JOB 2: Build Docker images and push them to Docker Hub. 
   docker-build-push:
